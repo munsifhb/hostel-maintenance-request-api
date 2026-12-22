@@ -3,6 +3,7 @@ import { PrismaService } from 'prisma/prisma.service';
 import { CreateMaintananceRequestDto } from './dto/create-maintanancerequest-dto';
 import { UpdateMaintananceRequestDto } from './dto/update-maintanancerequest-dto';
 
+
 @Injectable()
 export class MaintanancerequestService {
 
@@ -144,5 +145,20 @@ async deleteAllUsersMaintananceRequest(id: number) {
   }
 }
 
+// find one
+
+async findOneMaintenanceRequest(id: number) {
+  const result = await this.prisma.maintenanceRequest.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  if (!result) {
+    throw new NotFoundException('Maintenance Request not found');
+  }
+
+  return result;
+}
 
 }

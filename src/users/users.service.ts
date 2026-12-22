@@ -15,18 +15,27 @@ export class UsersService {
     //   get All users
 
       async getUsers() {
-        return this.prisma.user.findMany()
-      }
+  return this.prisma.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      username: true,
+      email: true,
+      phone: true,
+      role: true,
+    },
+  });
+}
 
 
 
     //   create user
 
 
-    async createUser(createUserDto : CreateUserDto) {
+    async createUser(user : CreateUserDto) {
         return  this.prisma.user.create({
             data : {
-                ...createUserDto
+                 ...user
             }
         })
     }
@@ -47,7 +56,7 @@ export class UsersService {
             data : updateUserDto
         })
 
-        return updateUserDto
+        return updateUser
     }catch (error) {
         if (error.code === 'P2025') {
             throw new NotFoundException(`User with id number${id} is not found`)

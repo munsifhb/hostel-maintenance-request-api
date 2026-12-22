@@ -6,6 +6,7 @@ import { CreateUserDto } from 'src/users/dto/create-user-dto';
 import { Role } from 'generated/prisma/enums';
 import { LoginDto } from './dto/login-user-dto';
 import { JwtService } from '@nestjs/jwt';
+import { Prisma } from 'generated/prisma/client';
 
 
 
@@ -17,35 +18,43 @@ constructor(
 ) {}
 
 
-    async registerUser(user : RegisterUserDto) {
+async registerUser(user: RegisterUserDto) {
+  const existingUsername = await this.usersService.findByUsername(user.username);
 
+  if (existingUsername) {
+    throw new ConflictException('Username already exists');
+  }
 
-        const existingUsername = await this.usersService.findByUsername(user.username);
+  const existingEmail = await this.usersService.findByEmail(user.email);
 
-if (existingUsername) {
-  throw new ConflictException('Username already exists');
-}
+  if (existingEmail) {
+    throw new ConflictException('Email already exists');
+  }
 
+  const hashedPassword = await bcrypt.hash(user.password, 10);
 
-const existingEmail = await this.usersService.findByEmail(user.email);
+  const newUser = {
+    ...user,
+    password: hashedPassword
+  };
 
-if (existingEmail) {
-  throw new ConflictException('Email already exists');
-}
+  try {
+    const createdUser = await this.usersService.createUser(newUser);
 
+const { password, ...userWithoutPassword } = createdUser;
 
-    const hashedPassword = await bcrypt.hash(user.password, 10);
-
-    const newUser: CreateUserDto= {
-  ...user,
-  password: hashedPassword,
-  role: Role.USER,
-};
-
-  return this.usersService.createUser(newUser);
-
-
+return userWithoutPassword;
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictException('Username or email already exists');
     }
+
+    throw error;
+  }
+}
 
     async loginUser(user: LoginDto) {
   let foundUser;

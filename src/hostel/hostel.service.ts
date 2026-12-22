@@ -25,7 +25,7 @@ export class HostelService {
               return  this.prisma.hostel.create({
                    data: {
       name: createHostelDto.name,
-      location: createHostelDto.location,
+      location: createHostelDto.location, 
       roomNumbers: createHostelDto.roomNumbers,
       contact: createHostelDto.contact,
 
@@ -48,7 +48,7 @@ export class HostelService {
                     return updateHostel
                 }catch (error) {
                     if (error.code === 'P2025') {
-                        throw new NotFoundException(`User with id number${id} is not found`)
+                        throw new NotFoundException(`Hostel with id number${id} is not found`)
                     }
             
                     throw error
@@ -69,7 +69,7 @@ export class HostelService {
 
       // Returning a success message or the deleted record profile
       return {
-        message: `User with ID ${id} successfully deleted`,
+        message: `Hostel with ID ${id} successfully deleted`,
         removeHostel,
       };
     } catch (error) {

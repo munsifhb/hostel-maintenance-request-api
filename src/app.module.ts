@@ -7,12 +7,15 @@ import { PrismaModule } from 'prisma/prisma.module';
 import { HostelModule } from './hostel/hostel.module';
 import { MaintanancerequestModule } from './maintanancerequest/maintanancerequest.module';
 import { AuthModule } from './auth/auth.module';
+import { validateEnvironment } from './config/env.validate';
+
 
 
 @Module({
   imports: [
   ConfigModule.forRoot({
-    isGlobal: true,
+  isGlobal: true,
+  validate : validateEnvironment,
   }),
   UsersModule,
   PrismaModule,

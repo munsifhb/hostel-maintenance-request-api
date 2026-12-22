@@ -3,6 +3,7 @@ import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { RegisterUserDto } from './dto/register-user-dto';
 import { LoginDto } from './dto/login-user-dto';
+import { TrimPipe } from 'src/common/pipes/trim.pipe';
 
 @Controller('auth')
 export class AuthController {
@@ -11,7 +12,7 @@ export class AuthController {
 
 
     @Post('register')
-    async registerUser(@Body() user : RegisterUserDto){
+    async registerUser(@Body(TrimPipe) user : RegisterUserDto){
         return this.authService.registerUser(user)
     }
 

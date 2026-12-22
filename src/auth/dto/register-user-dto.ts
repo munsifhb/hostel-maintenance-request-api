@@ -6,6 +6,7 @@ import {
   IsEnum,
   IsPhoneNumber,
   isString,
+  IsStrongPassword,
 } from 'class-validator';
 import { Role } from 'generated/prisma/enums';
 
@@ -22,6 +23,7 @@ export class RegisterUserDto {
 
   @IsNotEmpty()
   @IsString()
+  @IsStrongPassword()
   password: string;
 
   @IsString()

@@ -1,10 +1,12 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get,  Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { HostelService } from './hostel.service';
 import { CreateHostelDto } from './dto/create-hostel-dto';
 import { UpdateHostelDto } from './dto/update-hostel-dto';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { TrimPipe } from 'src/common/pipes/trim.pipe';
+
 
 @Controller('hostel')
 export class HostelController {
@@ -12,15 +14,20 @@ export class HostelController {
     constructor(private hostelService : HostelService) {}
 
 
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('ADMIN')
     @Get()
     async getHostel() {
         return this.hostelService.getHostel()
+        
     }
+
+
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('ADMIN')
 @Post()
-    async createHostel(@Body() hostel : CreateHostelDto){
+    async createHostel(@Body(TrimPipe) hostel : CreateHostelDto){
         return this.hostelService.createHostel(hostel)
     }
 

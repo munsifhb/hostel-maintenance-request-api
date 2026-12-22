@@ -3,11 +3,9 @@ import {
   IsOptional,
   IsNotEmpty,
   IsEmail,
-  IsEnum,
   IsPhoneNumber,
-  isString,
+  IsStrongPassword,
 } from 'class-validator';
-import { Role } from 'generated/prisma/enums';
 
 
 
@@ -21,10 +19,12 @@ export class CreateUserDto {
   username: string;
 
   @IsNotEmpty()
+  @IsStrongPassword()
   @IsString()
   password: string;
 
   @IsString()
+  @IsOptional()
   @IsPhoneNumber('NG')
   phone : string;
 
@@ -35,7 +35,5 @@ export class CreateUserDto {
 
   
 
-  @IsEnum(Role)
-  @IsOptional()
-  role: Role;
+
 }
