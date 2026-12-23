@@ -1,16 +1,15 @@
 import {
   IsString,
   IsOptional,
-  IsNotEmpty,
+  IsPhoneNumber,
   IsEmail,
-  IsEnum,
 } from 'class-validator';
 import { Role } from 'generated/prisma/enums';
 
 
 
 
-export class UpdateUserDto {
+export class UpdateMyProfileDto {
   
   @IsOptional()
   @IsString()
@@ -19,17 +18,21 @@ export class UpdateUserDto {
 
   @IsOptional()
   @IsString()
-  username: string;
+  username?: string;
 
 
   
   @IsOptional()
-  @IsString()
-  password?: string;
+  @IsEmail()
+  email?: string;
 
-  @IsEnum(Role)
+
+
   @IsOptional()
-  role: Role;
+  @IsString()
+  @IsPhoneNumber('NG')
+  phone?: string
+
 
 
 }

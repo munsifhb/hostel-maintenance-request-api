@@ -1,7 +1,11 @@
-import { Controller, Get, Post, Patch, Body, Param, ParseIntPipe, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, ParseIntPipe, Delete, Request, UseGuards, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user-dto';
-import { UpdateUserDto } from './dto/update-user-dto';
+import { UpdateMyProfileDto } from './dto/update-my-profile-dto';
+import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/roles.guard';
+import { Roles } from 'src/auth/roles.decorator';
+import { AdminUpdateUserDt0 } from './dto/admin-update-user-dto';
 
 
 @Controller('users')
@@ -11,33 +15,54 @@ export class UsersController {
 
 
 
-
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN')
 @Get()
-async getUser() {
-return this.usersService.getUsers();
-}
-
-@Post()
-async createUser(@Body() user : CreateUserDto){
-    return this.usersService.createUser(user)
+async getUsers(@Query('search') search?: string) {
+  return this.usersService.getUsers(search);
 }
 
 
- @Patch(':id')
-  async update(
+@UseGuards(JwtAuthGuard)
+@Get('me')
+ async getMe(@Request() req) {
+  const user = await this.usersService.getMe(req.user.sub)
+
+  return user
+ }
+
+@UseGuards(JwtAuthGuard)
+@Patch('me')
+async updateMyProfile(
+  @Request() req,
+  @Body() dto: UpdateMyProfileDto,
+) {
+  return this.usersService.updateMyProfile(
+    req.user.sub,
+    dto,
+  );
+}
+
+
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN')
+@Patch(':id/role')
+  async adminUserUpdate(
     
     @Param('id', ParseIntPipe) id: number, 
     
-    @Body() updateUserDto: UpdateUserDto,  
+    @Body() dto: AdminUpdateUserDt0,  
   ) {
-    return this.usersService.editUser(id, updateUserDto);
+    return this.usersService.adminUserUpdate(id, dto);
   }
 
 
 
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN')
   @Delete(':id')
-  async deleteUser(@Param('id', ParseIntPipe) id: number) {
+  async deleteUserByAdmin(@Param('id', ParseIntPipe) id: number) {
     // ParseIntPipe transforms route string (e.g. "/users/5") into the number 5
-    return this.usersService.deleteUser(id);
+    return this.usersService.deleteUserByAdmin(id);
   }
 }

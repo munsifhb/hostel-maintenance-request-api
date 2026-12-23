@@ -97,6 +97,7 @@ return {
     id: foundUser.id,
     username: foundUser.username,
     email: foundUser.email,
+    phone: foundUser.phone,
     role: foundUser.role,
   },
 };
