@@ -13,6 +13,7 @@ import { AdminUpdateUserDt0 } from './dto/admin-update-user-dto';
   email: true,
   phone: true,
   role: true,
+  profileImage: true,
 };
 
 @Injectable()
@@ -148,6 +149,19 @@ throw error;
   }
 
     }
+
+    async updateProfilePicture(userId: number, filePath: string) {
+     
+      return this.prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      profileImage: filePath,
+    },
+    select: userSelect,
+  });
+}
 
 
     // delete User

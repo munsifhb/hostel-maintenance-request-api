@@ -1,12 +1,43 @@
-import { Controller, Get, Post, Patch, Body, Param, ParseIntPipe, Delete, Request, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  ParseIntPipe,
+  Delete,
+  Request,
+  UseGuards,
+  Query,
+  UseInterceptors,
+  UploadedFile,
+  ParseFilePipe,
+  FileTypeValidator,
+  MaxFileSizeValidator,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user-dto';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { UpdateMyProfileDto } from './dto/update-my-profile-dto';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { RolesGuard } from 'src/auth/roles.guard';
 import { Roles } from 'src/auth/roles.decorator';
 import { AdminUpdateUserDt0 } from './dto/admin-update-user-dto';
+import { diskStorage } from 'multer';
+import { randomUUID } from 'crypto';
+import { profileImageValidation } from 'src/common/validators/profile-image.validator';
 
+
+const profilePictureStorage = diskStorage({
+  destination: './uploads/profile-images',
+
+filename: (req, file, callback) => {
+  const extension = file.mimetype.split('/')[1];
+  const uniqueName = `${randomUUID()}.${extension}`;
+
+  callback(null, uniqueName);
+},
+});
 
 @Controller('users')
 export class UsersController {
@@ -55,6 +86,26 @@ async updateMyProfile(
   ) {
     return this.usersService.adminUserUpdate(id, dto);
   }
+
+// Profile picture
+
+@UseGuards(JwtAuthGuard)
+@Patch('me/profile-picture')
+@UseInterceptors(
+  FileInterceptor('profileImage', {
+    storage: profilePictureStorage,
+    limits: {
+      fileSize: 2 * 1024 * 1024,
+    },
+  }),
+)
+async uploadProfilePicture(
+@Request() req, 
+@UploadedFile(profileImageValidation())
+file: Express.Multer.File) {
+
+  return this.usersService.updateProfilePicture(req.user.sub, file.path)
+}
 
 
 
