@@ -19,9 +19,4 @@ export class UpdateMaintananceRequestDto {
     category : Category;
 
 
-    @IsEnum(Status)
-    @IsOptional()
-    status : Status
-
-
 }

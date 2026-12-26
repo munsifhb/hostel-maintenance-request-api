@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Request } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Req, Request } from '@nestjs/common';
 import { MaintanancerequestService } from './maintanancerequest.service';
 import { CreateMaintananceRequestDto } from './dto/create-maintanancerequest-dto';
 import { UpdateMaintananceRequestDto } from './dto/update-maintanancerequest-dto';
@@ -6,6 +6,9 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from 'src/auth/roles.decorator';
 import { RolesGuard } from 'src/auth/roles.guard';
+import { Status } from 'generated/prisma/enums';
+import { AuthenticatedRequest } from 'src/auth/types/authenticated-request';
+import { AdminMaintenanceRequestUpdateDto } from './dto/admin-maintenacerequest-dto';
 
 @Controller('maintanancerequest')
 export class MaintanancerequestController {
@@ -14,22 +17,30 @@ export class MaintanancerequestController {
   ) {}
 
   // Public: Get all requests
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @Get()
-  async getAllMaintanancerequest() {
-    return this.maintanancerequestService.getAllMaintananceRequest();
-  }
+@UseGuards(JwtAuthGuard)
+@Get()
+async getMaintananceRequests(
+  @Query('status') status: Status | undefined,
+  @Req() req: AuthenticatedRequest,
+) {
+  const user = req.user as {
+    sub: number;
+    username: string;
+    role: string;
+  };
 
-  // USER: Get own requests
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('USER')
-  @Get('my-requests')
-  async getMaintanancerequest(@Request() req) {
-    return this.maintanancerequestService.getMaintananceRequest(
-      req.user.sub,
+  if (user.role === 'ADMIN') {
+    return this.maintanancerequestService.getMaintananceRequests(
+      undefined,
+      status,
     );
   }
+
+  return this.maintanancerequestService.getMaintananceRequests(
+    user.sub,
+    status,
+  );
+}
 
   // USER: Create request
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -60,6 +71,19 @@ export class MaintanancerequestController {
       req.user.sub,
     );
   }
+
+  // Admin update 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @Patch(':id/status')
+    async adminRequestUpdate(
+      
+      @Param('id', ParseIntPipe) id: number, 
+      
+      @Body() dto: AdminMaintenanceRequestUpdateDto,  
+    ) {
+      return this.maintanancerequestService.editMaintenanceRequestStatus(id, dto);
+    }
 
   // USER: Delete own maintenance request
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -2,6 +2,16 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 import { CreateMaintananceRequestDto } from './dto/create-maintanancerequest-dto';
 import { UpdateMaintananceRequestDto } from './dto/update-maintanancerequest-dto';
+import { Status } from 'generated/prisma/enums';
+import { AdminMaintenanceRequestUpdateDto } from './dto/admin-maintenacerequest-dto';
+
+  const maintenanceRequestSelect = {
+  id: true,
+  title: true,
+  description: true,
+  category: true,
+  status: true,
+};
 
 
 @Injectable()
@@ -12,17 +22,23 @@ export class MaintanancerequestService {
 
 
 
-    async getAllMaintananceRequest() {
+
+
+  async getMaintananceRequests(userId?: number, status?: Status) {
   return this.prisma.maintenanceRequest.findMany({
     orderBy: {
       createdAt: 'desc',
     },
+    where : {
+      userId,
+      status
+    }
   });
 }
     
     
     
-         //   get All maintenancerequest
+        //  get owned request
     
           async getMaintananceRequest(userId : number) {
             return this.prisma.maintenanceRequest.findMany({
@@ -98,6 +114,23 @@ async editMaintananceRequest(
   });
 }
 
+
+// Admin update
+
+async editMaintenanceRequestStatus(
+  id: number,
+  dto: AdminMaintenanceRequestUpdateDto,
+) {
+  const updateRequest = await this.prisma.maintenanceRequest.update({
+    where: {
+      id,
+    },
+    data: dto,
+    select: maintenanceRequestSelect,
+  });
+
+  return updateRequest;
+}
     
     
     
