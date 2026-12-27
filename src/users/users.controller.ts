@@ -104,7 +104,10 @@ async uploadProfilePicture(
 @UploadedFile(profileImageValidation())
 file: Express.Multer.File) {
 
-  return this.usersService.updateProfilePicture(req.user.sub, file.path)
+  return this.usersService.updateProfilePicture(
+  req.user.sub,
+  `/uploads/profile-images/${file.filename}`,
+);
 }
 
 

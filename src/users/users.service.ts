@@ -4,6 +4,8 @@ import { Prisma } from 'generated/prisma/client';
 import { CreateUserDto } from './dto/create-user-dto';
 import { UpdateMyProfileDto } from './dto/update-my-profile-dto';
 import { AdminUpdateUserDt0 } from './dto/admin-update-user-dto';
+import { unlink } from 'fs/promises';
+import { join } from 'path';
 
 
   const userSelect = {
@@ -151,16 +153,47 @@ throw error;
     }
 
     async updateProfilePicture(userId: number, filePath: string) {
+
+     const user = await this.prisma.user.findUnique({
+  where: { id: userId },
+  select: { profileImage: true },
+}); 
      
-      return this.prisma.user.update({
-    where: {
-      id: userId,
-    },
-    data: {
-      profileImage: filePath,
-    },
-    select: userSelect,
-  });
+  const updatedUser = await this.prisma.user.update({
+  where: { id: userId },
+  data: { profileImage: filePath },
+  select: userSelect,
+});
+
+  if (
+    user?.profileImage &&
+  user.profileImage !== filePath &&
+  user.profileImage.startsWith('/uploads/profile-images/')
+  ) {
+  const oldImageName = user.profileImage.split('/').pop();
+  
+
+if (oldImageName) {
+  const oldImagePath = join(
+    process.cwd(),
+    'uploads',
+    'profile-images',
+    oldImageName,
+  );
+
+  try {
+    await unlink(oldImagePath);
+  } catch (error) {
+    console.error('Failed to delete old profile picture:', error);
+  }
+}
+
+
+}
+
+return updatedUser
+
+  
 }
 
 
