@@ -10,6 +10,7 @@ import { AuthModule } from './auth/auth.module';
 import { validateEnvironment } from './config/env.validate';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
+import { EmailModule } from './email/email.module';
 
 
 
@@ -28,6 +29,7 @@ import { join } from 'path';
   HostelModule,
   MaintanancerequestModule,
   AuthModule,
+  EmailModule,
 ],
   controllers: [AppController],
   providers: [AppService],
