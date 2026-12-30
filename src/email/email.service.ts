@@ -6,12 +6,23 @@ import * as nodemailer from 'nodemailer';
 export class EmailService implements OnModuleInit {
   private transporter: nodemailer.Transporter;
 
+  
+
   constructor(private configService: ConfigService) {
+
+    console.log('SMTP HOST:', this.configService.get('SMTP_HOST'));
+console.log('SMTP PORT:', this.configService.get('SMTP_PORT'));
+console.log('SMTP USER:', this.configService.get('SMTP_USER'));
+console.log(
+  'SMTP PASSWORD LENGTH:',
+  this.configService.get<string>('SMTP_PASSWORD')?.length,
+);
 
     this.transporter = nodemailer.createTransport({
     host: this.configService.get<string>('SMTP_HOST'),
     port: this.configService.get<number>('SMTP_PORT'),
     secure: true,
+    authMethod: 'LOGIN',
     auth: {
       user: this.configService.get<string>('SMTP_USER'),
       pass: this.configService.get<string>('SMTP_PASSWORD'),

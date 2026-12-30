@@ -22,7 +22,10 @@ model User {
   role                 Role     @default(USER)
   createdAt            DateTime @default(now())
   email                String   @unique
-  phone                String
+  isEmailVerified      Boolean  @default(false)
+  emailVerificationToken String?
+  emailVerificationTokenExpires DateTime?
+  phone                String?
   profileImage         String?
   maintenanceRequests  MaintenanceRequest[]
 }

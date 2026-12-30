@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from 'src/users/users.service';
 import { RegisterUserDto } from './dto/register-user-dto';
@@ -7,6 +7,8 @@ import { Role } from 'generated/prisma/enums';
 import { LoginDto } from './dto/login-user-dto';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma } from 'generated/prisma/client';
+import { EmailService } from 'src/email/email.service';
+import { createHash } from 'crypto';
 
 
 
@@ -15,6 +17,7 @@ export class AuthService {
 constructor(
   private usersService: UsersService,
   private jwtService: JwtService,
+  private emailService : EmailService
 ) {}
 
 
@@ -56,7 +59,70 @@ return userWithoutPassword;
   }
 }
 
-    async loginUser(user: LoginDto) {
+
+
+
+async verifyEmail(token: string) {
+
+  const hashedToken = createHash('sha256')
+  .update(token)
+  .digest('hex');
+
+  const user = await this.usersService.findByEmailVerificationToken(
+  hashedToken,
+);
+
+if (!user) {
+  throw new NotFoundException('Invalid email verification token');
+}
+
+if (
+  !user.emailVerificationTokenExpires ||
+  user.emailVerificationTokenExpires < new Date()
+) {
+  throw new UnauthorizedException(
+    'Email verification token has expired',
+  );
+}
+
+const result = await this.usersService.verifyUserEmail(
+  user.id,
+  hashedToken,
+);
+
+if (result.count === 0) {
+  throw new UnauthorizedException(
+    'Invalid or expired email verification token',
+  );
+}
+
+
+// Send Welcome message
+
+try {
+  await this.emailService.sendEmail(
+    user.email,
+    'Welcome to Hostel Manager',
+    `Hello ${user.name},
+
+Your email has been successfully verified. Welcome to Hostel Manager!`,
+  );
+} catch (error) {
+  console.error('Failed to send welcome email:', error);
+}
+
+
+return {
+  message: 'Email verified successfully. You can now log in.',
+};
+
+}
+
+
+
+
+
+ async loginUser(user: LoginDto) {
   let foundUser;
 
   if (user.identifier.includes('@')) {
@@ -81,6 +147,13 @@ return userWithoutPassword;
 
 if (!isPasswordValid) {
   throw new UnauthorizedException('Invalid credentials');
+}
+
+
+if (!foundUser.isEmailVerified) {
+  throw new ForbiddenException(
+    'Please verify your email address before logging in',
+  );
 }
 
 const payload = {

@@ -23,8 +23,9 @@ export class CreateUserDto {
   @IsString()
   password: string;
 
-  @IsString()
+  
   @IsOptional()
+  @IsString()
   @IsPhoneNumber('NG')
   phone : string;
 

@@ -26,6 +26,7 @@ export class RegisterUserDto {
   @IsStrongPassword()
   password: string;
 
+  @IsOptional()
   @IsString()
   @IsPhoneNumber('NG')
   phone : string;

@@ -6,6 +6,8 @@ import { UpdateMyProfileDto } from './dto/update-my-profile-dto';
 import { AdminUpdateUserDt0 } from './dto/admin-update-user-dto';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
+import { EmailService } from 'src/email/email.service';
+import { randomBytes, createHash } from 'crypto';
 
 
   const userSelect = {
@@ -21,10 +23,21 @@ import { join } from 'path';
 @Injectable()
 export class UsersService {
 
+  private generateEmailVerificationToken() {
+  const token = randomBytes(32).toString('hex');
+
+  const hashedToken = createHash('sha256')
+    .update(token)
+    .digest('hex');
+
+  return { token, hashedToken };
+}
+
   
 
     constructor(
         private prisma: PrismaService,
+        private readonly emailService : EmailService
       ) {}
 
 
@@ -76,13 +89,51 @@ async getMe(id: number) {
     //   create user
 
 
-    async createUser(user : CreateUserDto) {
-        return  this.prisma.user.create({
-            data : {
-                 ...user
-            }
-        })
-    }
+async createUser(user: CreateUserDto) {
+  const newUser = await this.prisma.user.create({
+    data: {
+      ...user,
+    },
+  });
+
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+  const { token, hashedToken } =
+  this.generateEmailVerificationToken();
+
+  await this.prisma.user.update({
+  where: {
+    id: newUser.id,
+  },
+  data: {
+    emailVerificationToken: hashedToken,
+    emailVerificationTokenExpires: expiresAt,
+  },
+});
+
+const verificationUrl = `http://localhost:3000/auth/verify-email?token=${token}`;
+
+// Verification message delivery
+
+try {
+  await this.emailService.sendEmail(
+    newUser.email,
+    'Verify Your Email Address',
+    `Hello ${newUser.name},
+
+Please verify your email address by clicking the link below:
+
+${verificationUrl}
+
+This link expires in 30 minutes.`,
+  );
+} catch (error) {
+  console.error('Failed to send verification email:', error);
+}
+
+
+
+  return newUser;
+}
 
 
     // EditUser
@@ -235,4 +286,46 @@ async findByEmail(email: string) {
     where: { email },
   });
 }
+
+async findByEmailVerificationToken(token: string) {
+  return this.prisma.user.findFirst({
+    where: {
+      emailVerificationToken: token,
+    },
+  });
 }
+
+
+async verifyUserEmail(userId: number, hashedToken: string) {
+  return this.prisma.user.updateMany({
+    where: {
+      id: userId,
+      emailVerificationToken: hashedToken,
+      emailVerificationTokenExpires: {
+        gt: new Date(),
+      },
+    },
+    data: {
+      isEmailVerified: true,
+      emailVerificationToken: null,
+      emailVerificationTokenExpires: null,
+    },
+  });
+}
+}
+
+
+
+
+
+// Welcome message Delivery
+
+  // try {
+  //   await this.emailService.sendEmail(
+  //     newUser.email,
+  //     'Welcome to Hostel Manager',
+  //     `Hello ${newUser.name}, welcome to Hostel Manager! Your account has been created successfully.`,
+  //   );
+  // } catch (error) {
+  //   console.error('Failed to send welcome email:', error);
+  // }

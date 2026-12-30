@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { RegisterUserDto } from './dto/register-user-dto';
@@ -35,5 +35,10 @@ async loginUser(
     message: 'Login successful',
     user: result.user,
   };
+}
+
+@Get('verify-email')
+async verifyEmail(@Query('token') token: string) {
+  return this.authService.verifyEmail(token);
 }
 }
