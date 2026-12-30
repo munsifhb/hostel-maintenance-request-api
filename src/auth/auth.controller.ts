@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { RegisterUserDto } from './dto/register-user-dto';
 import { LoginDto } from './dto/login-user-dto';
 import { TrimPipe } from 'src/common/pipes/trim.pipe';
+import { ResendVerificationDto } from './dto/resend-email-verification-dto';
 
 @Controller('auth')
 export class AuthController {
@@ -41,4 +42,14 @@ async loginUser(
 async verifyEmail(@Query('token') token: string) {
   return this.authService.verifyEmail(token);
 }
+
+@Post('resend-verification')
+async resendVerificationEmail(
+  @Body() dto: ResendVerificationDto,
+) {
+  return this.authService.resendVerificationEmail(dto.email);
 }
+}
+
+
+

@@ -312,20 +312,34 @@ async verifyUserEmail(userId: number, hashedToken: string) {
     },
   });
 }
+
+
+
+
+async createEmailVerificationToken(
+  userId: number,
+): Promise<string> {
+
+  const { token, hashedToken } =
+  this.generateEmailVerificationToken();
+
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+  await this.prisma.user.update({
+  where: {
+    id: userId,
+  },
+  data: {
+    emailVerificationToken: hashedToken,
+    emailVerificationTokenExpires: expiresAt,
+  },
+});
+
+return token;
+}
 }
 
 
 
 
 
-// Welcome message Delivery
-
-  // try {
-  //   await this.emailService.sendEmail(
-  //     newUser.email,
-  //     'Welcome to Hostel Manager',
-  //     `Hello ${newUser.name}, welcome to Hostel Manager! Your account has been created successfully.`,
-  //   );
-  // } catch (error) {
-  //   console.error('Failed to send welcome email:', error);
-  // }

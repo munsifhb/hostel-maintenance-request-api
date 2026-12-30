@@ -119,6 +119,46 @@ return {
 }
 
 
+// Resend Email verificatio
+async resendVerificationEmail(email: string) {
+
+  const message = 'If an unverified account exists for this email, a verification link will be sent.';
+
+  const user = await this.usersService.findByEmail(email);
+
+  if (!user) {
+  return message;
+}
+
+if (user.isEmailVerified) {
+  return message;
+}
+
+const token =
+  await this.usersService.createEmailVerificationToken(user.id);
+  const verificationUrl =
+  `http://localhost:3000/auth/verify-email?token=${token}`;
+
+
+  try {
+  await this.emailService.sendEmail(
+    user.email,
+    'Verify Your Email Address',
+    `Hello ${user.name},
+
+Please verify your email address by clicking the link below:
+
+${verificationUrl}
+
+This link expires in 30 minutes.`,
+  );
+} catch (error) {
+  console.error('Failed to resend verification email:', error);
+}
+
+return message;
+
+}
 
 
 
