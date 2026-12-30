@@ -8,6 +8,7 @@ import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { EmailService } from 'src/email/email.service';
 import { randomBytes, createHash } from 'crypto';
+import { ConfigService } from '@nestjs/config';
 
 
   const userSelect = {
@@ -37,7 +38,8 @@ export class UsersService {
 
     constructor(
         private prisma: PrismaService,
-        private readonly emailService : EmailService
+        private readonly emailService : EmailService,
+        private configService : ConfigService
       ) {}
 
 
@@ -110,7 +112,11 @@ async createUser(user: CreateUserDto) {
   },
 });
 
-const verificationUrl = `http://localhost:3000/auth/verify-email?token=${token}`;
+const appUrl = this.configService
+  .getOrThrow<string>('APP_URL')
+  .replace(/\/$/, '');
+
+const verificationUrl = `${appUrl}/auth/verify-email?token=${token}`;
 
 // Verification message delivery
 

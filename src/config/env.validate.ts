@@ -46,10 +46,15 @@ if (nodeEnv === 'development') {
   const smtpUser = config.SMTP_USER;
   const smtpPassword = config.SMTP_PASSWORD;
   const emailFrom = config.EMAIL_FROM;
+  const appUrl = config.APP_URL;
 
   if (typeof smtpHost !== 'string' || !smtpHost.trim()) {
     throw new Error('SMTP_HOST must exist.');
   }
+
+  if (typeof appUrl !== 'string' || !appUrl.trim()) {
+  throw new Error('APP_URL must exist.');
+}
 
   if (
     Number.isNaN(smtpPort) ||
@@ -78,6 +83,7 @@ if (nodeEnv === 'production') {
   const secretKey = config.MAILJET_SECRET_KEY;
   const fromEmail = config.MAILJET_FROM_EMAIL;
   const fromName = config.MAILJET_FROM_NAME;
+  const appUrl = config.APP_URL;
 
   if (typeof apiKey !== 'string' || !apiKey.trim()) {
     throw new Error('MAILJET_API_KEY must exist.');
@@ -86,6 +92,10 @@ if (nodeEnv === 'production') {
   if (typeof secretKey !== 'string' || !secretKey.trim()) {
     throw new Error('MAILJET_SECRET_KEY must exist.');
   }
+
+  if (typeof appUrl !== 'string' || !appUrl.trim()) {
+  throw new Error('APP_URL must exist.');
+}
 
   if (typeof fromEmail !== 'string' || !fromEmail.trim()) {
     throw new Error('MAILJET_FROM_EMAIL must exist.');

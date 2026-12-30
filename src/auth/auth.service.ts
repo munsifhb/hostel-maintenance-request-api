@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Prisma } from 'generated/prisma/client';
 import { EmailService } from 'src/email/email.service';
 import { createHash } from 'crypto';
+import { ConfigService } from '@nestjs/config';
 
 
 
@@ -17,7 +18,8 @@ export class AuthService {
 constructor(
   private usersService: UsersService,
   private jwtService: JwtService,
-  private emailService : EmailService
+  private emailService : EmailService,
+  private configService : ConfigService
 ) {}
 
 
@@ -136,9 +138,11 @@ if (user.isEmailVerified) {
 
 const token =
   await this.usersService.createEmailVerificationToken(user.id);
-  const verificationUrl =
-  `http://localhost:3000/auth/verify-email?token=${token}`;
+  const appUrl = this.configService
+  .getOrThrow<string>('APP_URL')
+  .replace(/\/$/, '');
 
+const verificationUrl = `${appUrl}/auth/verify-email?token=${token}`;
 
   try {
   await this.emailService.sendEmail(
