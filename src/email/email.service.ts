@@ -1,12 +1,13 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
-import Mailjet from 'node-mailjet';
+import { Client } from 'node-mailjet';
+import type { Client as MailjetClient } from 'node-mailjet';
 
 @Injectable()
 export class EmailService implements OnModuleInit {
   private transporter?: nodemailer.Transporter;
-private mailjet?: ReturnType<typeof Mailjet.apiConnect>;
+private mailjet?: MailjetClient;
 
   
 
@@ -25,10 +26,10 @@ private mailjet?: ReturnType<typeof Mailjet.apiConnect>;
       },
     });
   } else if (nodeEnv === 'production') {
-    this.mailjet = Mailjet.apiConnect(
-      this.configService.getOrThrow<string>('MAILJET_API_KEY'),
-      this.configService.getOrThrow<string>('MAILJET_SECRET_KEY'),
-    );
+    this.mailjet = Client.apiConnect(
+  this.configService.getOrThrow<string>('MAILJET_API_KEY'),
+  this.configService.getOrThrow<string>('MAILJET_SECRET_KEY'),
+);
   }
 }
 
