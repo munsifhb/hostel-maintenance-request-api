@@ -15,19 +15,21 @@ enum Role {
 }
 
 model User {
-  id                   Int      @id @default(autoincrement())
-  name                 String
-  username             String   @unique
-  password             String
-  role                 Role     @default(USER)
-  createdAt            DateTime @default(now())
-  email                String   @unique
-  isEmailVerified      Boolean  @default(false)
-  emailVerificationToken String?
-  emailVerificationTokenExpires DateTime?
-  phone                String?
-  profileImage         String?
-  maintenanceRequests  MaintenanceRequest[]
+  id                              Int      @id @default(autoincrement())
+  name                            String
+  username                        String   @unique
+  password                        String
+  role                            Role     @default(USER)
+  createdAt                       DateTime @default(now())
+  email                           String   @unique
+  isEmailVerified                 Boolean  @default(false)
+  emailVerificationToken          String?
+  emailVerificationTokenExpires   DateTime?
+  passwordResetToken              String?
+  passwordResetTokenExpires       DateTime?
+  phone                           String?
+  profileImage                    String?
+  maintenanceRequests             MaintenanceRequest[]
 }
 
 

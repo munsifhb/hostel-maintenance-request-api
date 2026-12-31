@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from 'src/users/users.service';
 import { RegisterUserDto } from './dto/register-user-dto';
@@ -218,5 +218,89 @@ return {
     role: foundUser.role,
   },
 };
+}
+
+async forgotPassword(email: string) {
+
+  const message = 'If an account exists for this email, a password reset link will be sent.';
+
+  const user = await this.usersService.findByEmail(email);
+
+  if (!user) {
+  return message;
+}
+
+if (!user.isEmailVerified) {
+  return message;
+}
+
+const token =
+  await this.usersService.createPasswordResetToken(user.id);
+  const appUrl = this.configService
+  .getOrThrow<string>('APP_URL')
+  .replace(/\/$/, '');
+
+  const resetUrl = `${appUrl}/auth/forgot-password?token=${token}`;
+
+  try {
+  await this.emailService.sendEmail(
+    user.email,
+    'Password Reset',
+    `Hello ${user.name},
+
+Please reset your password by clicking the link below:
+
+${resetUrl}
+
+This link expires in 30 minutes.`,
+  );
+} catch (error) {
+  console.error('Failed to send password reset email:', error);
+}
+
+return message;
+
+
+
+}
+
+
+async resetPassword(token: string, newPassword: string) {
+  // 1. Hash the submitted token
+  const hashedToken = createHash('sha256')
+    .update(token)
+    .digest('hex');
+
+  // 2. Find the user using the hashed token
+  const user =
+    await this.usersService.findByPasswordResetToken(hashedToken);
+
+  // 3. Reject invalid or expired tokens
+  if (
+    !user ||
+    !user.passwordResetTokenExpires ||
+    user.passwordResetTokenExpires <= new Date()
+  ) {
+    throw new BadRequestException('Invalid or expired reset token');
+  }
+
+  // 4. Hash the new password
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+  // 5. Update password and clear reset token
+  const result = await this.usersService.resetPassword(
+    user.id,
+    hashedPassword,
+    hashedToken,
+  );
+
+  // 6. Confirm the database update succeeded
+  if (result.count === 0) {
+    throw new BadRequestException('Invalid or expired reset token');
+  }
+
+  return {
+    message: 'Password reset successfully',
+  };
 }
 }

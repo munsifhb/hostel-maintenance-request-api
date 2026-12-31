@@ -4,7 +4,8 @@ import { AuthService } from './auth.service';
 import { RegisterUserDto } from './dto/register-user-dto';
 import { LoginDto } from './dto/login-user-dto';
 import { TrimPipe } from 'src/common/pipes/trim.pipe';
-import { ResendVerificationDto } from './dto/resend-email-verification-dto';
+import { EmailDto } from './dto/email-dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -45,9 +46,24 @@ async verifyEmail(@Query('token') token: string) {
 
 @Post('resend-verification')
 async resendVerificationEmail(
-  @Body() dto: ResendVerificationDto,
+  @Body() dto: EmailDto,
 ) {
   return this.authService.resendVerificationEmail(dto.email);
+}
+
+@Post('forgot-password')
+async passwordReset(
+  @Body() dto: EmailDto,
+) {
+  return this.authService.forgotPassword(dto.email);
+}
+
+@Post('reset-password')
+async resetPassword(@Body() dto: ResetPasswordDto) {
+  return this.authService.resetPassword(
+    dto.token,
+    dto.newPassword,
+  );
 }
 }
 

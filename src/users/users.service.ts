@@ -9,6 +9,7 @@ import { join } from 'path';
 import { EmailService } from 'src/email/email.service';
 import { randomBytes, createHash } from 'crypto';
 import { ConfigService } from '@nestjs/config';
+import { ResetPasswordDto } from 'src/auth/dto/reset-password.dto';
 
 
   const userSelect = {
@@ -24,7 +25,7 @@ import { ConfigService } from '@nestjs/config';
 @Injectable()
 export class UsersService {
 
-  private generateEmailVerificationToken() {
+  private generateToken() {
   const token = randomBytes(32).toString('hex');
 
   const hashedToken = createHash('sha256')
@@ -100,7 +101,7 @@ async createUser(user: CreateUserDto) {
 
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
   const { token, hashedToken } =
-  this.generateEmailVerificationToken();
+  this.generateToken();
 
   await this.prisma.user.update({
   where: {
@@ -327,7 +328,7 @@ async createEmailVerificationToken(
 ): Promise<string> {
 
   const { token, hashedToken } =
-  this.generateEmailVerificationToken();
+  this.generateToken();
 
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
@@ -342,6 +343,60 @@ async createEmailVerificationToken(
 });
 
 return token;
+}
+
+
+async createPasswordResetToken(userId: number) {
+
+  const { token, hashedToken } =
+  this.generateToken();
+
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+  await this.prisma.user.update({
+  where: {
+    id: userId,
+  },
+  data: {
+    passwordResetToken: hashedToken,
+    passwordResetTokenExpires: expiresAt,
+  },
+});
+
+return token;
+}
+
+
+async findByPasswordResetToken(token: string) {
+  return this.prisma.user.findFirst({
+    where: {
+      passwordResetToken: token,
+    },
+  });
+}
+
+async resetPassword(
+  userId: number,
+  hashedPassword: string,
+  hashedToken: string,
+  ) {
+
+  return this.prisma.user.updateMany({
+    where : {
+      id: userId,
+      passwordResetToken : hashedToken,
+      passwordResetTokenExpires: {
+        gt: new Date(),
+      },
+    },
+    data : {
+      password : hashedPassword,
+      passwordResetToken : null,
+      passwordResetTokenExpires : null
+    }
+    
+  })
+
 }
 }
 
